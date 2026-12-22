@@ -1,0 +1,15 @@
+{
+  "name": "金句與脆文圖卡生成器",
+  "short_name": "金句圖卡",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0f1117",
+  "theme_color": "#0f1117",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>金句與脆文圖卡生成器</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="金句圖卡" />
+  <meta name="theme-color" content="#0f1117" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <style>
+    :root {
+      --bg: #0f1117;
+      --panel: #171a23;
+      --panel-2: #1f2430;
+      --border: #2c3344;
+      --text: #eef1f7;
+      --muted: #9aa3b5;
+      --accent: #f59e0b;
+      --accent-hover: #fbbf24;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    }
+    header {
+      height: 58px;
+      padding: 0 16px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 15px;
+      white-space: nowrap;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      font-weight: 600;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .btn:hover { border-color: #4b556e; background: #262c3b; }
+    .btn-primary {
+      background: var(--accent);
+      color: #111318;
+      border-color: var(--accent);
+    }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+    /* 手機版頂部切換分頁 */
+    .mobile-tabs {
+      display: none;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+      gap: 8px;
+      position: sticky;
+      top: 58px;
+      z-index: 19;
+    }
+    .mobile-tabs button {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .mobile-tabs button.active {
+      background: var(--accent);
+      color: #111318;
+      border-color: var(--accent);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 430px 1fr;
+      height: calc(100vh - 58px);
+    }
+    .sidebar {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.6px;
+      margin-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .theme-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 8px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 12px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .theme-btn.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+      background: #252936;
+    }
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.25);
+    }
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .seg {
+      display: flex;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .seg button {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 4px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .seg button.active {
+      background: #31384a;
+      color: var(--text);
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+    input[type="text"]:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+    .presets {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .preset-chip {
+      font-size: 12.5px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .preset-chip:hover { border-color: var(--accent); color: #fbbf24; }
+
+    textarea {
+      width: 100%;
+      flex: 1;
+      min-height: 260px;
+      resize: vertical;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #12151d;
+      color: #f3f5fa;
+      font-size: 15px;
+      line-height: 1.65;
+      font-family: inherit;
+      outline: none;
+    }
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .preview-area {
+      padding: 20px;
+      overflow-y: auto;
+      background: radial-gradient(circle at top right, #1b2030 0%, #0d1017 65%);
+    }
+    .preview-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+    .mobile-tip {
+      display: none;
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      color: #fde68a;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+    .card-wrap {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card-wrap img {
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      display: block;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.38);
+      -webkit-touch-callout: default;
+      user-select: none;
+    }
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .card-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    @media (max-width: 900px) {
+      .badge { display: none; }
+      .mobile-tabs { display: flex; }
+      .mobile-tip { display: block; }
+      .layout {
+        display: block;
+        height: auto;
+        min-height: calc(100vh - 116px);
+      }
+      .sidebar, .preview-area {
+        border-right: none;
+        overflow: visible;
+        padding: 14px;
+        padding-bottom: 40px;
+      }
+      .layout[data-mobile-view="edit"] .preview-area { display: none; }
+      .layout[data-mobile-view="preview"] .sidebar { display: none; }
+      .cards-grid { grid-template-columns: 1fr; }
+      textarea { min-height: 240px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span>🃏 金句圖卡生成器</span>
+      <span class="badge">無水印 · 支援手機</span>
+    </div>
+    <div class="header-actions">
+      <button class="btn" id="btnAddPage">＋ 加一頁</button>
+      <button class="btn btn-primary" id="btnDownloadAll">⬇️ 全部存圖</button>
+    </div>
+  </header>
+
+  <nav class="mobile-tabs" id="mobileTabs">
+    <button data-view="edit" class="active">✍️ 編輯內容</button>
+    <button data-view="preview" id="mobilePreviewTab">🖼️ 預覽存圖 (4)</button>
+  </nav>
+
+  <main class="layout" id="mainLayout" data-mobile-view="edit">
+    <aside class="sidebar">
+      <div>
+        <div class="section-title">主題風格</div>
+        <div class="theme-grid" id="themeGrid"></div>
+      </div>
+
+      <div class="row-2">
+        <div>
+          <div class="section-title">圖片比例</div>
+          <div class="seg" id="ratioSeg">
+            <button data-ratio="3:4" class="active">3:4 圖文</button>
+            <button data-ratio="1:1">1:1 方圖</button>
+            <button data-ratio="9:16">9:16 限動</button>
+          </div>
+        </div>
+        <div>
+          <div class="section-title">字體氣質</div>
+          <div class="seg" id="fontSeg">
+            <button data-font="sans" class="active">現代黑體</button>
+            <button data-font="serif">文青明體</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div>
+          <div class="section-title">底部簽名 / 帳號</div>
+          <input type="text" id="watermarkInput" placeholder="留空則不顯示" />
+        </div>
+        <div>
+          <div class="section-title">右上標籤</div>
+          <input type="text" id="tagInput" placeholder="例如：電影金句" />
+        </div>
+      </div>
+
+      <div class="toggle-row">
+        <label><input type="checkbox" id="showPageNum" checked /> 顯示頁碼（01 / 04）</label>
+        <span id="pageCountText">共 4 張卡片</span>
+      </div>
+
+      <div>
+        <div class="section-title">一鍵套用範本</div>
+        <div class="presets">
+          <button class="preset-chip" data-preset="quotes">🎬 電影與書籍金句</button>
+          <button class="preset-chip" data-preset="threads">🧵 脆爆文分享</button>
+          <button class="preset-chip" data-preset="tech">🎮 科技電玩知識</button>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; flex:1;">
+        <div class="section-title">
+          <span>卡片內容（用 --- 換頁）</span>
+        </div>
+        <textarea id="mdInput"></textarea>
+        <div class="hint" style="margin-top:6px;">
+          語法：<code># 大標題</code>、<code>## 小標題</code>、<code>&gt; 金句引言</code>、<code>**重點色**</code>、<code>- 條列</code>、獨立一行 <code>---</code> 換下一張圖。內容會自動儲存在本機！
+        </div>
+      </div>
+    </aside>
+
+    <section class="preview-area">
+      <div class="mobile-tip">
+        📱 <strong>手機存圖小撇步：</strong>直接 <strong>長按圖片 → 儲存到照片</strong>，或點每張圖底下的 <strong>「📤 分享 / 存相簿」</strong> 一鍵傳到 IG、Threads 或相簿！
+      </div>
+      <div class="preview-bar">
+        <span id="resolutionInfo">輸出解析度：1080 × 1440 px（高畫質無水印 PNG）</span>
+        <span>修改文字即時更新</span>
+      </div>
+      <div class="cards-grid" id="cardsGrid"></div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "quote_card_studio_v2";
+
+    const THEMES = [
+      {
+        id: "movie-dark",
+        name: "電影暗黑",
+        swatch: "#18181b",
+        bgType: "radial",
+        bg1: "#23252f",
+        bg2: "#0e1015",
+        cardBg: "rgba(255,255,255,0.03)",
+        border: "rgba(245, 196, 81, 0.28)",
+        text: "#f4f4f6",
+        muted: "#a1a1aa",
+        accent: "#f5c451",
+        quoteBg: "rgba(245, 196, 81, 0.09)",
+        topBar: "#f5c451"
+      },
+      {
+        id: "book-cream",
+        name: "書摘米白",
+        swatch: "#f6f1e7",
+        bgType: "linear",
+        bg1: "#faf6ee",
+        bg2: "#efe6d5",
+        cardBg: "rgba(255,255,255,0.55)",
+        border: "rgba(138, 108, 72, 0.26)",
+        text: "#2c241b",
+        muted: "#766553",
+        accent: "#9a3412",
+        quoteBg: "rgba(154, 52, 18, 0.07)",
+        topBar: "#9a3412"
+      },
+      {
+        id: "threads-clean",
+        name: "脆爆文風",
+        swatch: "#ffffff",
+        bgType: "linear",
+        bg1: "#f5f6f8",
+        bg2: "#e9ecf2",
+        cardBg: "#ffffff",
+        border: "rgba(15, 23, 42, 0.10)",
+        text: "#111827",
+        muted: "#6b7280",
+        accent: "#2563eb",
+        quoteBg: "#f3f6ff",
+        topBar: "#111827",
+        isThreads: true
+      },
+      {
+        id: "tech-cyber",
+        name: "科技極客",
+        swatch: "#0b1224",
+        bgType: "radial",
+        bg1: "#112240",
+        bg2: "#060b16",
+        cardBg: "rgba(56, 189, 248, 0.05)",
+        border: "rgba(56, 189, 248, 0.30)",
+        text: "#e2f1ff",
+        muted: "#88a4c7",
+        accent: "#38bdf8",
+        quoteBg: "rgba(56, 189, 248, 0.11)",
+        topBar: "#38bdf8"
+      },
+      {
+        id: "editorial",
+        name: "雜誌極簡",
+        swatch: "#111111",
+        bgType: "linear",
+        bg1: "#f9f9f9",
+        bg2: "#ededed",
+        cardBg: "#ffffff",
+        border: "rgba(0,0,0,0.16)",
+        text: "#111111",
+        muted: "#666666",
+        accent: "#dc2626",
+        quoteBg: "#f4f4f5",
+        topBar: "#111111"
+      },
+      {
+        id: "sunset-cover",
+        name: "暖橘日落",
+        swatch: "#ea580c",
+        bgType: "linear",
+        bg1: "#7c2d12",
+        bg2: "#1c1018",
+        cardBg: "rgba(255,255,255,0.06)",
+        border: "rgba(251, 146, 60, 0.35)",
+        text: "#fff7ed",
+        muted: "#fdba74",
+        accent: "#fb923c",
+        quoteBg: "rgba(251, 146, 60, 0.14)",
+        topBar: "#fb923c"
+      }
+    ];
+
+    const RATIOS = {
+      "3:4": { w: 1080, h: 1440 },
+      "1:1": { w: 1080, h: 1080 },
+      "9:16": { w: 1080, h: 1920 }
+    };
+
+    const PRESETS = {
+      quotes: {
+        theme: "movie-dark",
+        tag: "電影與書籍金句",
+        md: `# 給深夜還在努力的你
+
+3 句值得收藏一輩子的**經典電影與書籍金句**
+
+滑動收藏 👉
+
+---
+
+## 01｜關於希望
+
+> 「希望是美好的，也許是人間至善，而美好的事物永不消逝。」
+
+**——《刺激 1995》**
+
+當你覺得眼前一片黑暗，記得先別把心裡那盞燈關掉。
+
+---
+
+## 02｜關於累積
+
+> 「每天進步 1%，一年後你會進步 37 倍。」
+
+**—— 詹姆斯・克利爾《原子習慣》**
+
+別小看今天做完的那一件小事，複利從來不會缺席。
+
+---
+
+## 03｜關於出發
+
+> 「開拓視野，看見世界，貼近彼此，感受生活，這就是生活的目的。」
+
+**——《白日夢冒險王》**
+
+與其一直在腦中預演，不如今天就踏出第一步。`
+      },
+      threads: {
+        theme: "threads-clean",
+        tag: "脆上爆火觀點",
+        md: `# 最近在脆上爆火的一段話
+
+看完瞬間清醒，**這 3 個觀點太真實了** 🧵
+
+---
+
+## 01｜別把情緒耗在不相干的人身上
+
+> 「你以為大家都在盯著你看，其實大家都在忙著焦慮自己的人生。」
+
+停止內耗最快的方法，就是把注意力拉回自己身上。
+
+---
+
+## 02｜先完成，再完美
+
+- 影片先發出去，才有機會被看到
+- 貼文先寫出來，流量才會告訴你方向
+- **行動本身，就是最好的解藥**
+
+---
+
+## 03｜你最近最有感的一句話是什麼？
+
+歡迎在留言區分享給我 👇
+喜歡這類整理，記得追蹤收藏！`
+      },
+      tech: {
+        theme: "tech-cyber",
+        tag: "科技・電玩冷知識",
+        md: `# 90% 玩家都不知道的冷知識
+
+為什麼遊戲裡的**載入畫面**越來越短？
+
+30 秒看懂背後黑科技 ⚡
+
+---
+
+## 01｜以前的硬碟像「翻書」
+
+傳統硬碟（HDD）靠磁頭實體移動找資料，地圖越大、等待時間越長。
+
+> 所以早期遊戲會故意設計「搭電梯」或「鑽縫隙」來偷偷讀取下一個場景！
+
+---
+
+## 02｜現代 SSD 直接「瞬移」
+
+- 採用快閃記憶體，隨機讀取速度暴增數十倍
+- 搭配 **DirectStorage** 技術，資料直接送進顯卡解壓
+- 開放世界從此可以無縫切換地圖！`
+      }
+    };
+
+    const defaultState = {
+      themeId: "movie-dark",
+      ratio: "3:4",
+      font: "sans",
+      watermark: "@你的自媒體帳號",
+      tag: "電影與書籍金句",
+      showPageNum: true,
+      md: PRESETS.quotes.md
+    };
+
+    let state = { ...defaultState };
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (saved && typeof saved === "object") state = { ...defaultState, ...saved };
+    } catch (_) {}
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    const themeGrid = document.getElementById("themeGrid");
+    const cardsGrid = document.getElementById("cardsGrid");
+    const mdInput = document.getElementById("mdInput");
+    const watermarkInput = document.getElementById("watermarkInput");
+    const tagInput = document.getElementById("tagInput");
+    const showPageNum = document.getElementById("showPageNum");
+    const pageCountText = document.getElementById("pageCountText");
+    const resolutionInfo = document.getElementById("resolutionInfo");
+    const mainLayout = document.getElementById("mainLayout");
+    const mobilePreviewTab = document.getElementById("mobilePreviewTab");
+
+    function initUI() {
+      themeGrid.innerHTML = "";
+      THEMES.forEach(t => {
+        const btn = document.createElement("button");
+        btn.className = "theme-btn" + (t.id === state.themeId ? " active" : "");
+        btn.innerHTML = `<span class="swatch" style="background:${t.swatch}"></span><span>${t.name}</span>`;
+        btn.onclick = () => {
+          state.themeId = t.id;
+          saveState();
+          updateActiveStates();
+          renderAll();
+        };
+        btn.dataset.id = t.id;
+        themeGrid.appendChild(btn);
+      });
+
+      document.querySelectorAll("#ratioSeg button").forEach(btn => {
+        btn.onclick = () => {
+          state.ratio = btn.dataset.ratio;
+          saveState();
+          updateActiveStates();
+          renderAll();
+        };
+      });
+
+      document.querySelectorAll("#fontSeg button").forEach(btn => {
+        btn.onclick = () => {
+          state.font = btn.dataset.font;
+          saveState();
+          updateActiveStates();
+          renderAll();
+        };
+      });
+
+      document.querySelectorAll("#mobileTabs button").forEach(btn => {
+        btn.onclick = () => {
+          mainLayout.dataset.mobileView = btn.dataset.view;
+          document.querySelectorAll("#mobileTabs button").forEach(b => b.classList.toggle("active", b === btn));
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+      });
+
+      document.querySelectorAll(".preset-chip").forEach(btn => {
+        btn.onclick = () => {
+          const p = PRESETS[btn.dataset.preset];
+          if (!p) return;
+          state.themeId = p.theme;
+          state.tag = p.tag;
+          state.md = p.md;
+          tagInput.value = state.tag;
+          mdInput.value = state.md;
+          saveState();
+          updateActiveStates();
+          renderAll();
+        };
+      });
+
+      mdInput.value = state.md;
+      watermarkInput.value = state.watermark;
+      tagInput.value = state.tag;
+      showPageNum.checked = state.showPageNum;
+      updateActiveStates();
+
+      mdInput.addEventListener("input", () => { state.md = mdInput.value; saveState(); renderAll(); });
+      watermarkInput.addEventListener("input", () => { state.watermark = watermarkInput.value; saveState(); renderAll(); });
+      tagInput.addEventListener("input", () => { state.tag = tagInput.value; saveState(); renderAll(); });
+      showPageNum.addEventListener("change", () => { state.showPageNum = showPageNum.checked; saveState(); renderAll(); });
+
+      document.getElementById("btnAddPage").onclick = () => {
+        state.md = state.md.trimEnd() + "\n\n---\n\n## 新卡片標題\n\n> 「在這裡輸入你的金句或重點內容」\n\n補充你的想法或出處。";
+        mdInput.value = state.md;
+        saveState();
+        renderAll();
+        mdInput.scrollTop = mdInput.scrollHeight;
+      };
+
+      document.getElementById("btnDownloadAll").onclick = downloadAll;
+    }
+
+    function updateActiveStates() {
+      document.querySelectorAll(".theme-btn").forEach(b => b.classList.toggle("active", b.dataset.id === state.themeId));
+      document.querySelectorAll("#ratioSeg button").forEach(b => b.classList.toggle("active", b.dataset.ratio === state.ratio));
+      document.querySelectorAll("#fontSeg button").forEach(b => b.classList.toggle("active", b.dataset.font === state.font));
+    }
+
+    function getFontFamily() {
+      return state.font === "serif"
+        ? '"Noto Serif TC", "Songti TC", "PMingLiU", "PingFang TC", Georgia, serif'
+        : '-apple-system, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif';
+    }
+
+    function parsePages(md) {
+      return md.split(/\r?\n\s*---\s*\r?\n/).map(s => s.trim()).filter(Boolean);
+    }
+
+    function parseBlocks(pageMd) {
+      const lines = pageMd.split(/\r?\n/);
+      const blocks = [];
+      let quoteBuf = [];
+      const flushQuote = () => {
+        if (quoteBuf.length) {
+          blocks.push({ type: "quote", text: quoteBuf.join("\n") });
+          quoteBuf = [];
+        }
+      };
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (!line) { flushQuote(); continue; }
+        if (line.startsWith(">")) { quoteBuf.push(line.replace(/^>\s*/, "")); continue; }
+        flushQuote();
+        if (line.startsWith("# ")) blocks.push({ type: "h1", text: line.slice(2).trim() });
+        else if (line.startsWith("## ")) blocks.push({ type: "h2", text: line.slice(3).trim() });
+        else if (line.startsWith("- ") || line.startsWith("* ")) blocks.push({ type: "li", text: line.slice(2).trim() });
+        else blocks.push({ type: "p", text: line });
+      }
+      flushQuote();
+      return blocks;
+    }
+
+    function parseInlineRuns(text) {
+      const runs = [];
+      const re = /\*\*(.+?)\*\*/g;
+      let last = 0, m;
+      while ((m = re.exec(text)) !== null) {
+        if (m.index > last) runs.push({ text: text.slice(last, m.index), bold: false });
+        runs.push({ text: m[1], bold: true });
+        last = re.lastIndex;
+      }
+      if (last < text.length) runs.push({ text: text.slice(last), bold: false });
+      return runs;
+    }
+
+    function wrapStyledText(ctx, text, maxWidth, fontSize, fontFamily, baseWeight = 400) {
+      const runs = parseInlineRuns(text);
+      const lines = [];
+      let currentLine = [], currentWidth = 0;
+      for (const run of runs) {
+        const weight = run.bold ? 700 : baseWeight;
+        ctx.font = `${weight} ${fontSize}px ${fontFamily}`;
+        for (const ch of Array.from(run.text)) {
+          if (ch === "\n") { lines.push(currentLine); currentLine = []; currentWidth = 0; continue; }
+          const w = ctx.measureText(ch).width;
+          if (currentWidth + w > maxWidth && currentLine.length > 0) {
+            lines.push(currentLine); currentLine = []; currentWidth = 0;
+          }
+          currentLine.push({ ch, bold: run.bold, w });
+          currentWidth += w;
+        }
+      }
+      if (currentLine.length > 0) lines.push(currentLine);
+      return lines;
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawCard(canvas, pageMd, index, total) {
+      const theme = THEMES.find(t => t.id === state.themeId) || THEMES[0];
+      const { w, h } = RATIOS[state.ratio];
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      const fontFamily = getFontFamily();
+
+      if (theme.bgType === "radial") {
+        const grad = ctx.createRadialGradient(w * 0.8, h * 0.15, 60, w * 0.5, h * 0.5, Math.max(w, h) * 0.9);
+        grad.addColorStop(0, theme.bg1);
+        grad.addColorStop(1, theme.bg2);
+        ctx.fillStyle = grad;
+      } else {
+        const grad = ctx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, theme.bg1);
+        grad.addColorStop(1, theme.bg2);
+        ctx.fillStyle = grad;
+      }
+      ctx.fillRect(0, 0, w, h);
+
+      const padOuter = 54;
+      const cardX = padOuter, cardY = padOuter, cardW = w - padOuter * 2, cardH = h - padOuter * 2;
+      roundRect(ctx, cardX, cardY, cardW, cardH, 32);
+      ctx.fillStyle = theme.cardBg;
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = theme.border;
+      ctx.stroke();
+
+      roundRect(ctx, cardX + 64, cardY + 58, 72, 8, 4);
+      ctx.fillStyle = theme.topBar;
+      ctx.fill();
+
+      if (theme.isThreads && state.watermark.trim()) {
+        ctx.beginPath();
+        ctx.arc(cardX + 86, cardY + 128, 24, 0, Math.PI * 2);
+        ctx.fillStyle = theme.text;
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = `700 24px ${fontFamily}`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("@", cardX + 86, cardY + 129);
+        ctx.textAlign = "left";
+        ctx.fillStyle = theme.text;
+        ctx.font = `700 28px ${fontFamily}`;
+        ctx.fillText(state.watermark.trim(), cardX + 124, cardY + 129);
+      }
+
+      if (state.tag.trim()) {
+        ctx.font = `600 26px ${fontFamily}`;
+        ctx.fillStyle = theme.muted;
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        ctx.fillText(state.tag.trim(), cardX + cardW - 64, cardY + 64);
+        ctx.textAlign = "left";
+      }
+
+      const blocks = parseBlocks(pageMd);
+      const isCover = blocks.length > 0 && blocks[0].type === "h1";
+      const contentX = cardX + 76, contentW = cardW - 152;
+      const topLimit = theme.isThreads ? cardY + 190 : cardY + 140;
+      const bottomLimit = cardY + cardH - 130;
+
+      const layoutItems = [];
+      let totalContentH = 0;
+
+      for (const b of blocks) {
+        if (b.type === "h1") {
+          const fs = 76, lh = 104;
+          const lines = wrapStyledText(ctx, b.text, contentW, fs, fontFamily, 800);
+          const bh = lines.length * lh;
+          layoutItems.push({ ...b, fs, lh, lines, bh, gap: 42 });
+          totalContentH += bh + 42;
+        } else if (b.type === "h2") {
+          const fs = 46, lh = 66;
+          const lines = wrapStyledText(ctx, b.text, contentW, fs, fontFamily, 700);
+          const bh = lines.length * lh;
+          layoutItems.push({ ...b, fs, lh, lines, bh, gap: 36 });
+          totalContentH += bh + 36;
+        } else if (b.type === "quote") {
+          const fs = 44, lh = 70;
+          const lines = wrapStyledText(ctx, b.text, contentW - 76, fs, fontFamily, 600);
+          const bh = lines.length * lh + 64;
+          layoutItems.push({ ...b, fs, lh, lines, bh, gap: 40 });
+          totalContentH += bh + 40;
+        } else if (b.type === "li") {
+          const fs = 38, lh = 60;
+          const lines = wrapStyledText(ctx, b.text, contentW - 44, fs, fontFamily, 400);
+          const bh = lines.length * lh;
+          layoutItems.push({ ...b, fs, lh, lines, bh, gap: 22 });
+          totalContentH += bh + 22;
+        } else {
+          const fs = isCover ? 40 : 38, lh = isCover ? 64 : 60;
+          const lines = wrapStyledText(ctx, b.text, contentW, fs, fontFamily, 400);
+          const bh = lines.length * lh;
+          layoutItems.push({ ...b, fs, lh, lines, bh, gap: 30 });
+          totalContentH += bh + 30;
+        }
+      }
+      if (layoutItems.length > 0) totalContentH -= layoutItems[layoutItems.length - 1].gap;
+
+      const availH = bottomLimit - topLimit;
+      let cursorY = topLimit + Math.max(20, (availH - totalContentH) * 0.45);
+      ctx.textBaseline = "top";
+      ctx.textAlign = "left";
+
+      if (!isCover) {
+        ctx.save();
+        ctx.font = `700 220px Georgia, serif`;
+        ctx.fillStyle = theme.accent;
+        ctx.globalAlpha = 0.08;
+        ctx.fillText("“", cardX + 46, cardY + 120);
+        ctx.restore();
+      }
+
+      for (const item of layoutItems) {
+        if (item.type === "quote") {
+          roundRect(ctx, contentX, cursorY, contentW, item.bh, 20);
+          ctx.fillStyle = theme.quoteBg;
+          ctx.fill();
+          roundRect(ctx, contentX, cursorY, 10, item.bh, 5);
+          ctx.fillStyle = theme.accent;
+          ctx.fill();
+          let qy = cursorY + 32;
+          for (const line of item.lines) {
+            let qx = contentX + 42;
+            for (const c of line) {
+              ctx.font = `${c.bold ? 800 : 600} ${item.fs}px ${fontFamily}`;
+              ctx.fillStyle = c.bold ? theme.accent : theme.text;
+              ctx.fillText(c.ch, qx, qy);
+              qx += c.w;
+            }
+            qy += item.lh;
+          }
+          cursorY += item.bh + item.gap;
+        } else if (item.type === "li") {
+          ctx.beginPath();
+          ctx.arc(contentX + 12, cursorY + item.lh * 0.46, 7, 0, Math.PI * 2);
+          ctx.fillStyle = theme.accent;
+          ctx.fill();
+          let ly = cursorY;
+          for (const line of item.lines) {
+            let lx = contentX + 38;
+            for (const c of line) {
+              ctx.font = `${c.bold ? 700 : 400} ${item.fs}px ${fontFamily}`;
+              ctx.fillStyle = c.bold ? theme.accent : theme.text;
+              ctx.fillText(c.ch, lx, ly);
+              lx += c.w;
+            }
+            ly += item.lh;
+          }
+          cursorY += item.bh + item.gap;
+        } else {
+          const baseWeight = item.type === "h1" ? 800 : item.type === "h2" ? 700 : 400;
+          const baseColor = item.type === "h2" ? theme.accent : theme.text;
+          let ty = cursorY;
+          for (const line of item.lines) {
+            let tx = contentX;
+            for (const c of line) {
+              ctx.font = `${c.bold ? 800 : baseWeight} ${item.fs}px ${fontFamily}`;
+              ctx.fillStyle = c.bold ? theme.accent : baseColor;
+              ctx.fillText(c.ch, tx, ty);
+              tx += c.w;
+            }
+            ty += item.lh;
+          }
+          cursorY += item.bh + item.gap;
+        }
+      }
+
+      const footerY = cardY + cardH - 64;
+      ctx.strokeStyle = theme.border;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(cardX + 64, footerY - 34);
+      ctx.lineTo(cardX + cardW - 64, footerY - 34);
+      ctx.stroke();
+
+      ctx.textBaseline = "middle";
+      if (state.watermark.trim()) {
+        ctx.font = `600 26px ${fontFamily}`;
+        ctx.fillStyle = theme.muted;
+        ctx.textAlign = "left";
+        ctx.fillText(state.watermark.trim(), cardX + 64, footerY);
+      }
+      if (state.showPageNum) {
+        const numStr = `${String(index + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
+        ctx.font = `700 26px "Consolas", ${fontFamily}`;
+        ctx.fillStyle = theme.muted;
+        ctx.textAlign = "right";
+        ctx.fillText(numStr, cardX + cardW - 64, footerY);
+      }
+    }
+
+    let renderedDataUrls = [];
+
+    function renderAll() {
+      const pages = parsePages(state.md);
+      const { w, h } = RATIOS[state.ratio];
+      resolutionInfo.textContent = `輸出解析度：${w} × ${h} px（高畫質無水印 PNG）`;
+      pageCountText.textContent = `共 ${pages.length} 張卡片`;
+      mobilePreviewTab.textContent = `🖼️ 預覽存圖 (${pages.length})`;
+
+      cardsGrid.innerHTML = "";
+      renderedDataUrls = [];
+
+      const offscreen = document.createElement("canvas");
+      const canShareFiles = typeof navigator !== "undefined" && !!navigator.canShare;
+
+      pages.forEach((pageMd, idx) => {
+        drawCard(offscreen, pageMd, idx, pages.length);
+        const dataUrl = offscreen.toDataURL("image/png");
+        renderedDataUrls.push(dataUrl);
+
+        const wrap = document.createElement("div");
+        wrap.className = "card-wrap";
+
+        const img = document.createElement("img");
+        img.src = dataUrl;
+        img.alt = `第 ${idx + 1} 張圖卡`;
+
+        const footer = document.createElement("div");
+        footer.className = "card-footer";
+        footer.innerHTML = `<span>第 ${idx + 1} 張 · ${w}×${h}</span>`;
+
+        const btnGroup = document.createElement("div");
+        btnGroup.className = "card-btns";
+
+        if (canShareFiles) {
+          const shareBtn = document.createElement("button");
+          shareBtn.className = "btn btn-primary";
+          shareBtn.textContent = "📤 存相簿";
+          shareBtn.onclick = () => shareImages([dataUrl], idx + 1);
+          btnGroup.appendChild(shareBtn);
+        }
+
+        const dlBtn = document.createElement("button");
+        dlBtn.className = "btn";
+        dlBtn.textContent = "⬇️ 下載";
+        dlBtn.onclick = () => downloadDataUrl(dataUrl, `card_${String(idx + 1).padStart(2, "0")}.png`);
+        btnGroup.appendChild(dlBtn);
+
+        footer.appendChild(btnGroup);
+        wrap.appendChild(img);
+        wrap.appendChild(footer);
+        cardsGrid.appendChild(wrap);
+      });
+    }
+
+    async function dataUrlToFile(dataUrl, filename) {
+      const res = await fetch(dataUrl);
+      const blob = await res.blob();
+      return new File([blob], filename, { type: "image/png" });
+    }
+
+    async function shareImages(urls, singleIdx = null) {
+      try {
+        const files = await Promise.all(
+          urls.map((u, i) => dataUrlToFile(u, `card_${String(singleIdx || i + 1).padStart(2, "0")}.png`))
+        );
+        if (navigator.canShare && navigator.canShare({ files })) {
+          await navigator.share({ files, title: "金句圖卡" });
+          return;
+        }
+      } catch (e) {
+        if (e && e.name === "AbortError") return;
+      }
+      urls.forEach((u, i) => downloadDataUrl(u, `card_${String(singleIdx || i + 1).padStart(2, "0")}.png`));
+    }
+
+    function downloadDataUrl(dataUrl, filename) {
+      const link = document.createElement("a");
+      link.download = filename;
+      link.href = dataUrl;
+      link.click();
+    }
+
+    async function downloadAll() {
+      // 手機支援一次分享多張進相簿
+      if (navigator.canShare) {
+        try {
+          const files = await Promise.all(
+            renderedDataUrls.map((u, i) => dataUrlToFile(u, `card_${String(i + 1).padStart(2, "0")}.png`))
+          );
+          if (navigator.canShare({ files })) {
+            await navigator.share({ files, title: "全部金句圖卡" });
+            return;
+          }
+        } catch (e) {
+          if (e && e.name === "AbortError") return;
+        }
+      }
+      for (let i = 0; i < renderedDataUrls.length; i++) {
+        downloadDataUrl(renderedDataUrls[i], `card_${String(i + 1).padStart(2, "0")}.png`);
+        await new Promise(r => setTimeout(r, 260));
+      }
+    }
+
+    initUI();
+    renderAll();
+  </script>
+</body>
+</html>
