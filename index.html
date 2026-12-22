@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>金句與脆文圖卡生成器</title>
+  <title>金句與脆文圖卡生成器 · 毛線球 IP 版</title>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="金句圖卡" />
@@ -11,6 +11,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icon.svg" />
+  <script src="stickers.js"></script>
   <style>
     :root {
       --bg: #0f1117;
@@ -21,6 +22,7 @@
       --muted: #9aa3b5;
       --accent: #f59e0b;
       --accent-hover: #fbbf24;
+      --danger: #ef4444;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -33,13 +35,13 @@
     }
     header {
       height: 58px;
-      padding: 0 16px;
+      padding: 0 14px;
       background: var(--panel);
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       position: sticky;
       top: 0;
       z-index: 20;
@@ -64,15 +66,15 @@
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
     .btn {
       border: 1px solid var(--border);
       background: var(--panel-2);
       color: var(--text);
-      padding: 8px 12px;
+      padding: 8px 11px;
       border-radius: 9px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.15s ease;
@@ -86,6 +88,16 @@
       border-color: var(--accent);
     }
     .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-shorts {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+    .btn-shorts.active {
+      background: #dc2626;
+      border-color: #dc2626;
+      color: #fff;
+    }
 
     /* 手機版頂部切換分頁 */
     .mobile-tabs {
@@ -118,38 +130,47 @@
 
     .layout {
       display: grid;
-      grid-template-columns: 430px 1fr;
+      grid-template-columns: 455px 1fr;
       height: calc(100vh - 58px);
     }
     .sidebar {
       background: var(--panel);
       border-right: 1px solid var(--border);
-      padding: 16px;
+      padding: 14px 16px 24px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
+    .box {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
     .section-title {
       font-size: 12px;
       font-weight: 700;
       color: var(--muted);
-      letter-spacing: 0.6px;
-      margin-bottom: 7px;
+      letter-spacing: 0.5px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
     }
     .theme-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      gap: 7px;
     }
     .theme-btn {
       display: flex;
       align-items: center;
       gap: 6px;
-      padding: 9px 8px;
+      padding: 8px 8px;
       border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--panel-2);
@@ -164,8 +185,8 @@
       background: #252936;
     }
     .swatch {
-      width: 14px;
-      height: 14px;
+      width: 13px;
+      height: 13px;
       border-radius: 50%;
       flex-shrink: 0;
       border: 1px solid rgba(255,255,255,0.25);
@@ -199,54 +220,102 @@
       background: #31384a;
       color: var(--text);
     }
-    input[type="text"] {
+    input[type="text"], select {
       width: 100%;
-      padding: 10px;
+      padding: 9px 10px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--panel-2);
       color: var(--text);
-      font-size: 14px;
+      font-size: 13.5px;
       font-family: inherit;
       outline: none;
     }
-    input[type="text"]:focus, textarea:focus {
+    input[type="text"]:focus, textarea:focus, select:focus {
       border-color: var(--accent);
     }
-    .presets {
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+
+    /* 毛線球貼圖選擇器 */
+    .sticker-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .sticker-btn {
       display: flex;
-      gap: 7px;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 4px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--muted);
+      font-size: 11px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .sticker-btn img {
+      width: 40px;
+      height: 40px;
+      image-rendering: pixelated;
+      object-fit: contain;
+    }
+    .sticker-btn.active {
+      border-color: var(--accent);
+      background: rgba(245, 158, 11, 0.14);
+      color: #fde68a;
+    }
+    .item-chips, .presets, .token-chips {
+      display: flex;
+      gap: 6px;
       flex-wrap: wrap;
     }
-    .preset-chip {
-      font-size: 12.5px;
-      padding: 6px 11px;
+    .chip {
+      font-size: 12px;
+      padding: 5px 9px;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--panel-2);
       color: var(--text);
       cursor: pointer;
       font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
-    .preset-chip:hover { border-color: var(--accent); color: #fbbf24; }
+    .chip:hover { border-color: var(--accent); color: #fbbf24; }
+    .chip.active {
+      border-color: var(--accent);
+      background: rgba(245, 158, 11, 0.18);
+      color: #fde68a;
+    }
+    .chip img {
+      width: 16px;
+      height: 16px;
+      image-rendering: pixelated;
+    }
 
     textarea {
       width: 100%;
-      flex: 1;
-      min-height: 260px;
+      min-height: 220px;
       resize: vertical;
       padding: 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: #12151d;
       color: #f3f5fa;
-      font-size: 15px;
+      font-size: 14.5px;
       line-height: 1.65;
       font-family: inherit;
       outline: none;
     }
     .hint {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--muted);
       line-height: 1.5;
     }
@@ -254,9 +323,21 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--muted);
+      gap: 8px;
     }
+    .filename-preview {
+      font-family: "Consolas", monospace;
+      font-size: 12px;
+      color: #fbbf24;
+      background: #12151d;
+      padding: 6px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      word-break: break-all;
+    }
+
     .preview-area {
       padding: 20px;
       overflow-y: auto;
@@ -268,18 +349,28 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       color: var(--muted);
       font-size: 12.5px;
     }
-    .mobile-tip {
+    .banner-tip {
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.11);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      color: #fde68a;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .banner-shorts {
       display: none;
       margin-bottom: 14px;
       padding: 10px 12px;
       border-radius: 10px;
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.3);
-      color: #fde68a;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fecaca;
       font-size: 12.5px;
       line-height: 1.5;
     }
@@ -320,10 +411,49 @@
       gap: 6px;
     }
 
+    /* 批次匯入彈窗 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 580px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
     @media (max-width: 900px) {
       .badge { display: none; }
       .mobile-tabs { display: flex; }
-      .mobile-tip { display: block; }
       .layout {
         display: block;
         height: auto;
@@ -333,212 +463,264 @@
         border-right: none;
         overflow: visible;
         padding: 14px;
-        padding-bottom: 40px;
+        padding-bottom: 44px;
       }
       .layout[data-mobile-view="edit"] .preview-area { display: none; }
       .layout[data-mobile-view="preview"] .sidebar { display: none; }
       .cards-grid { grid-template-columns: 1fr; }
-      textarea { min-height: 240px; }
     }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
-      <span>🃏 金句圖卡生成器</span>
-      <span class="badge">無水印 · 支援手機</span>
+      <span>🧶 金句圖卡生成器</span>
+      <span class="badge">毛線球 IP 版</span>
     </div>
     <div class="header-actions">
-      <button class="btn" id="btnAddPage">＋ 加一頁</button>
+      <button class="btn" id="btnOpenBatch">📥 批次匯入</button>
+      <button class="btn btn-shorts" id="btnQuickShorts">🎯 Shorts 封面</button>
       <button class="btn btn-primary" id="btnDownloadAll">⬇️ 全部存圖</button>
     </div>
   </header>
 
   <nav class="mobile-tabs" id="mobileTabs">
-    <button data-view="edit" class="active">✍️ 編輯內容</button>
+    <button data-view="edit" class="active">✍️ 編輯與設定</button>
     <button data-view="preview" id="mobilePreviewTab">🖼️ 預覽存圖 (4)</button>
   </nav>
 
   <main class="layout" id="mainLayout" data-mobile-view="edit">
     <aside class="sidebar">
-      <div>
-        <div class="section-title">主題風格</div>
-        <div class="theme-grid" id="themeGrid"></div>
-      </div>
-
-      <div class="row-2">
-        <div>
-          <div class="section-title">圖片比例</div>
-          <div class="seg" id="ratioSeg">
-            <button data-ratio="3:4" class="active">3:4 圖文</button>
-            <button data-ratio="1:1">1:1 方圖</button>
-            <button data-ratio="9:16">9:16 限動</button>
-          </div>
-        </div>
-        <div>
-          <div class="section-title">字體氣質</div>
-          <div class="seg" id="fontSeg">
-            <button data-font="sans" class="active">現代黑體</button>
-            <button data-font="serif">文青明體</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="row-2">
-        <div>
-          <div class="section-title">底部簽名 / 帳號</div>
-          <input type="text" id="watermarkInput" placeholder="留空則不顯示" />
-        </div>
-        <div>
-          <div class="section-title">右上標籤</div>
-          <input type="text" id="tagInput" placeholder="例如：電影金句" />
-        </div>
-      </div>
-
-      <div class="toggle-row">
-        <label><input type="checkbox" id="showPageNum" checked /> 顯示頁碼（01 / 04）</label>
-        <span id="pageCountText">共 4 張卡片</span>
-      </div>
-
-      <div>
-        <div class="section-title">一鍵套用範本</div>
-        <div class="presets">
-          <button class="preset-chip" data-preset="quotes">🎬 電影與書籍金句</button>
-          <button class="preset-chip" data-preset="threads">🧵 脆爆文分享</button>
-          <button class="preset-chip" data-preset="tech">🎮 科技電玩知識</button>
-        </div>
-      </div>
-
-      <div style="display:flex; flex-direction:column; flex:1;">
+      <!-- 1. 主題與尺寸 -->
+      <div class="box">
         <div class="section-title">
-          <span>卡片內容（用 --- 換頁）</span>
+          <span>🎨 主題與版面</span>
+          <span id="pageCountText">共 4 張</span>
+        </div>
+        <div class="theme-grid" id="themeGrid"></div>
+        <div class="row-2">
+          <div>
+            <div class="section-title" style="margin-bottom:5px;">圖片比例</div>
+            <div class="seg" id="ratioSeg">
+              <button data-ratio="3:4" class="active">3:4 圖文</button>
+              <button data-ratio="1:1">1:1 方圖</button>
+              <button data-ratio="9:16">9:16 Shorts</button>
+            </div>
+          </div>
+          <div>
+            <div class="section-title" style="margin-bottom:5px;">字體氣質</div>
+            <div class="seg" id="fontSeg">
+              <button data-font="sans" class="active">現代黑體</button>
+              <button data-font="serif">文青明體</button>
+            </div>
+          </div>
+        </div>
+        <div class="toggle-row">
+          <label><input type="checkbox" id="showShortsSafe" /> 🎯 顯示 Shorts 安全區輔助線（匯出不印）</label>
+        </div>
+      </div>
+
+      <!-- 2. 毛線球主持人貼圖庫 -->
+      <div class="box">
+        <div class="section-title">
+          <span>🧶 毛線球主持人貼圖庫</span>
+          <label style="font-weight:500;color:var(--text);">
+            <input type="checkbox" id="stickerEnabled" checked /> 啟用貼圖
+          </label>
+        </div>
+        <div class="seg" id="actorSeg">
+          <button data-actor="Ruby" class="active">🔴 紅球</button>
+          <button data-actor="Vanilla">🟡 奶油劍士</button>
+          <button data-actor="Iris">🟣 紫球法師</button>
+        </div>
+        <div class="sticker-grid" id="emotionGrid"></div>
+        <div class="row-2">
+          <div>
+            <div class="section-title" style="margin-bottom:5px;">貼圖位置</div>
+            <select id="stickerPos">
+              <option value="bottom-right">右下角（推薦）</option>
+              <option value="bottom-left">左下角</option>
+              <option value="top-right">右上角</option>
+              <option value="cover-center">封面大圖＋內頁右下</option>
+            </select>
+          </div>
+          <div>
+            <div class="section-title" style="margin-bottom:5px;">貼圖大小 <span id="stickerSizeVal">220px</span></div>
+            <input type="range" id="stickerSize" min="140" max="340" step="10" value="220" />
+          </div>
+        </div>
+        <div>
+          <div class="section-title" style="margin-bottom:5px;">搭配小道具（選配）</div>
+          <div class="item-chips" id="itemChips"></div>
+        </div>
+      </div>
+
+      <!-- 3. 浮水印與檔名規則 -->
+      <div class="box">
+        <div class="section-title">📁 帳號簽名與匯出檔名規則</div>
+        <div class="row-2">
+          <div>
+            <div class="section-title" style="margin-bottom:5px;">底部簽名 / 帳號</div>
+            <input type="text" id="watermarkInput" placeholder="留空則不顯示" />
+          </div>
+          <div>
+            <div class="section-title" style="margin-bottom:5px;">右上標籤 / 系列名</div>
+            <input type="text" id="tagInput" placeholder="例如：電影金句" />
+          </div>
+        </div>
+        <div class="toggle-row">
+          <label><input type="checkbox" id="showPageNum" checked /> 顯示頁碼（01 / 04）</label>
+        </div>
+        <div>
+          <div class="section-title" style="margin-bottom:5px;">匯出檔名規則（自動補 .png）</div>
+          <input type="text" id="filenameRuleInput" placeholder="{date}_{topic}_{ratio}_{n}" />
+          <div class="token-chips" style="margin-top:6px;">
+            <button class="chip" data-token="{date}">＋日期</button>
+            <button class="chip" data-token="{topic}">＋系列名</button>
+            <button class="chip" data-token="{actor}">＋角色</button>
+            <button class="chip" data-token="{ratio}">＋比例</button>
+            <button class="chip" data-token="{theme}">＋主題</button>
+            <button class="chip" data-token="{n}">＋頁碼</button>
+          </div>
+          <div class="filename-preview" id="filenamePreview" style="margin-top:6px;"></div>
+        </div>
+      </div>
+
+      <!-- 4. 內容與範本 -->
+      <div class="box">
+        <div class="section-title">
+          <span>✍️ 卡片內容（獨立一行 --- 換頁）</span>
+          <button class="btn" id="btnAddPage" style="padding:4px 8px;font-size:11.5px;">＋ 加一頁</button>
+        </div>
+        <div class="presets">
+          <button class="chip" data-preset="quotes">🎬 電影與書籍金句</button>
+          <button class="chip" data-preset="threads">🧵 脆爆文分享</button>
+          <button class="chip" data-preset="tech">🎮 科技電玩知識</button>
+          <button class="chip" data-preset="magic">🎩 魔術 Shorts 封面</button>
         </div>
         <textarea id="mdInput"></textarea>
-        <div class="hint" style="margin-top:6px;">
-          語法：<code># 大標題</code>、<code>## 小標題</code>、<code>&gt; 金句引言</code>、<code>**重點色**</code>、<code>- 條列</code>、獨立一行 <code>---</code> 換下一張圖。內容會自動儲存在本機！
+        <div class="hint">
+          語法：<code># 大標題</code>、<code>## 小標題</code>、<code>&gt; 金句引言</code>、<code>**重點強調**</code>、<code>- 條列</code>、<code>---</code> 換頁。單頁想換角色表情可加一行 <code>@sticker: Iris, think</code>。
         </div>
       </div>
     </aside>
 
     <section class="preview-area">
-      <div class="mobile-tip">
-        📱 <strong>手機存圖小撇步：</strong>直接 <strong>長按圖片 → 儲存到照片</strong>，或點每張圖底下的 <strong>「📤 分享 / 存相簿」</strong> 一鍵傳到 IG、Threads 或相簿！
+      <div class="banner-shorts" id="shortsBanner">
+        🎯 <strong>Shorts 9:16 安全區預覽已開啟：</strong>紅色半透明區域會被 YouTube Shorts 按鈕與標題遮住，文字與毛線球已自動避開。<strong>下載與存相簿時會自動隱藏輔助線！</strong>
+      </div>
+      <div class="banner-tip">
+        📱 <strong>存圖提示：</strong>手機可直接點 <strong>「📤 存相簿」</strong> 或 <strong>長按圖片儲存</strong>；電腦直接點 <strong>「⬇️ 下載」</strong> 或右上角 <strong>「⬇️ 全部存圖」</strong>（皆自動套用你的檔名規則）。
       </div>
       <div class="preview-bar">
-        <span id="resolutionInfo">輸出解析度：1080 × 1440 px（高畫質無水印 PNG）</span>
-        <span>修改文字即時更新</span>
+        <span id="resolutionInfo">輸出解析度：1080 × 1440 px（無水印 PNG）</span>
+        <span>修改設定即時預覽</span>
       </div>
       <div class="cards-grid" id="cardsGrid"></div>
     </section>
   </main>
 
+  <!-- 批次匯入彈窗 -->
+  <div class="modal-backdrop" id="batchModal">
+    <div class="modal">
+      <div class="modal-header">
+        <span>📥 批次匯入句子清單（自動分頁）</span>
+        <button class="btn" id="btnCloseBatch">✕</button>
+      </div>
+      <div class="hint">
+        每行貼一句金句或脆文；支援用 <code>｜</code>、<code>|</code> 或 <code>——</code> 自動拆出「出處／作者」，例如：<br/>
+        <code>希望是美好的，也許是人間至善。｜《刺激 1995》</code>
+      </div>
+      <div class="row-2">
+        <div>
+          <div class="section-title" style="margin-bottom:4px;">封面大標題（留空則不建封面）</div>
+          <input type="text" id="batchCoverTitle" value="值得收藏的 5 句經典金句" />
+        </div>
+        <div>
+          <div class="section-title" style="margin-bottom:4px;">每張卡片放幾句？</div>
+          <select id="batchPerPage">
+            <option value="1" selected>1 句 / 張（最推薦）</option>
+            <option value="2">2 句 / 張</option>
+            <option value="3">3 句 / 張</option>
+          </select>
+        </div>
+      </div>
+      <div class="toggle-row">
+        <label><input type="checkbox" id="batchAutoNum" checked /> 自動加上編號小標（01、02...）</label>
+        <label class="btn" style="padding:5px 10px;font-size:12px;">
+          📂 匯入 TXT/CSV
+          <input type="file" id="batchFileInput" accept=".txt,.csv,.md" style="display:none;" />
+        </label>
+      </div>
+      <textarea id="batchTextarea" style="min-height:180px;" placeholder="每行一句貼在這裡...
+希望是美好的，也許是人間至善，而美好的事物永不消逝。｜《刺激 1995》
+每天進步 1%，一年後你會進步 37 倍。｜《原子習慣》
+開拓視野，看見世界，貼近彼此，感受生活。｜《白日夢冒險王》
+真正的強大，不是從不跌倒，而是每次跌倒都還願意站起來。｜脆爆文精選"></textarea>
+      <div class="modal-footer">
+        <button class="btn" id="btnCancelBatch">取消</button>
+        <button class="btn btn-primary" id="btnApplyBatch">✨ 自動生成分頁</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const STORAGE_KEY = "quote_card_studio_v2";
+    const STORAGE_KEY = "quote_card_studio_v3";
 
     const THEMES = [
       {
-        id: "movie-dark",
-        name: "電影暗黑",
-        swatch: "#18181b",
-        bgType: "radial",
-        bg1: "#23252f",
-        bg2: "#0e1015",
-        cardBg: "rgba(255,255,255,0.03)",
-        border: "rgba(245, 196, 81, 0.28)",
-        text: "#f4f4f6",
-        muted: "#a1a1aa",
-        accent: "#f5c451",
-        quoteBg: "rgba(245, 196, 81, 0.09)",
-        topBar: "#f5c451"
+        id: "movie-dark", name: "電影暗黑", swatch: "#18181b",
+        bgType: "radial", bg1: "#23252f", bg2: "#0e1015",
+        cardBg: "rgba(255,255,255,0.03)", border: "rgba(245, 196, 81, 0.28)",
+        text: "#f4f4f6", muted: "#a1a1aa", accent: "#f5c451",
+        quoteBg: "rgba(245, 196, 81, 0.09)", topBar: "#f5c451"
       },
       {
-        id: "book-cream",
-        name: "書摘米白",
-        swatch: "#f6f1e7",
-        bgType: "linear",
-        bg1: "#faf6ee",
-        bg2: "#efe6d5",
-        cardBg: "rgba(255,255,255,0.55)",
-        border: "rgba(138, 108, 72, 0.26)",
-        text: "#2c241b",
-        muted: "#766553",
-        accent: "#9a3412",
-        quoteBg: "rgba(154, 52, 18, 0.07)",
-        topBar: "#9a3412"
+        id: "book-cream", name: "書摘米白", swatch: "#f6f1e7",
+        bgType: "linear", bg1: "#faf6ee", bg2: "#efe6d5",
+        cardBg: "rgba(255,255,255,0.55)", border: "rgba(138, 108, 72, 0.26)",
+        text: "#2c241b", muted: "#766553", accent: "#9a3412",
+        quoteBg: "rgba(154, 52, 18, 0.07)", topBar: "#9a3412"
       },
       {
-        id: "threads-clean",
-        name: "脆爆文風",
-        swatch: "#ffffff",
-        bgType: "linear",
-        bg1: "#f5f6f8",
-        bg2: "#e9ecf2",
-        cardBg: "#ffffff",
-        border: "rgba(15, 23, 42, 0.10)",
-        text: "#111827",
-        muted: "#6b7280",
-        accent: "#2563eb",
-        quoteBg: "#f3f6ff",
-        topBar: "#111827",
-        isThreads: true
+        id: "threads-clean", name: "脆爆文風", swatch: "#ffffff",
+        bgType: "linear", bg1: "#f5f6f8", bg2: "#e9ecf2",
+        cardBg: "#ffffff", border: "rgba(15, 23, 42, 0.10)",
+        text: "#111827", muted: "#6b7280", accent: "#2563eb",
+        quoteBg: "#f3f6ff", topBar: "#111827", isThreads: true
       },
       {
-        id: "tech-cyber",
-        name: "科技極客",
-        swatch: "#0b1224",
-        bgType: "radial",
-        bg1: "#112240",
-        bg2: "#060b16",
-        cardBg: "rgba(56, 189, 248, 0.05)",
-        border: "rgba(56, 189, 248, 0.30)",
-        text: "#e2f1ff",
-        muted: "#88a4c7",
-        accent: "#38bdf8",
-        quoteBg: "rgba(56, 189, 248, 0.11)",
-        topBar: "#38bdf8"
+        id: "tech-cyber", name: "科技極客", swatch: "#0b1224",
+        bgType: "radial", bg1: "#112240", bg2: "#060b16",
+        cardBg: "rgba(56, 189, 248, 0.05)", border: "rgba(56, 189, 248, 0.30)",
+        text: "#e2f1ff", muted: "#88a4c7", accent: "#38bdf8",
+        quoteBg: "rgba(56, 189, 248, 0.11)", topBar: "#38bdf8"
       },
       {
-        id: "editorial",
-        name: "雜誌極簡",
-        swatch: "#111111",
-        bgType: "linear",
-        bg1: "#f9f9f9",
-        bg2: "#ededed",
-        cardBg: "#ffffff",
-        border: "rgba(0,0,0,0.16)",
-        text: "#111111",
-        muted: "#666666",
-        accent: "#dc2626",
-        quoteBg: "#f4f4f5",
-        topBar: "#111111"
+        id: "editorial", name: "雜誌極簡", swatch: "#111111",
+        bgType: "linear", bg1: "#f9f9f9", bg2: "#ededed",
+        cardBg: "#ffffff", border: "rgba(0,0,0,0.16)",
+        text: "#111111", muted: "#666666", accent: "#dc2626",
+        quoteBg: "#f4f4f5", topBar: "#111111"
       },
       {
-        id: "sunset-cover",
-        name: "暖橘日落",
-        swatch: "#ea580c",
-        bgType: "linear",
-        bg1: "#7c2d12",
-        bg2: "#1c1018",
-        cardBg: "rgba(255,255,255,0.06)",
-        border: "rgba(251, 146, 60, 0.35)",
-        text: "#fff7ed",
-        muted: "#fdba74",
-        accent: "#fb923c",
-        quoteBg: "rgba(251, 146, 60, 0.14)",
-        topBar: "#fb923c"
+        id: "sunset-cover", name: "暖橘日落", swatch: "#ea580c",
+        bgType: "linear", bg1: "#7c2d12", bg2: "#1c1018",
+        cardBg: "rgba(255,255,255,0.06)", border: "rgba(251, 146, 60, 0.35)",
+        text: "#fff7ed", muted: "#fdba74", accent: "#fb923c",
+        quoteBg: "rgba(251, 146, 60, 0.14)", topBar: "#fb923c"
       }
     ];
 
     const RATIOS = {
-      "3:4": { w: 1080, h: 1440 },
-      "1:1": { w: 1080, h: 1080 },
-      "9:16": { w: 1080, h: 1920 }
+      "3:4": { w: 1080, h: 1440, tag: "3x4" },
+      "1:1": { w: 1080, h: 1080, tag: "1x1" },
+      "9:16": { w: 1080, h: 1920, tag: "9x16" }
     };
 
     const PRESETS = {
       quotes: {
-        theme: "movie-dark",
-        tag: "電影與書籍金句",
+        theme: "movie-dark", tag: "電影與書籍金句", actor: "Ruby", emotion: "happy", item: "none", ratio: "3:4",
         md: `# 給深夜還在努力的你
 
 3 句值得收藏一輩子的**經典電影與書籍金句**
@@ -576,8 +758,7 @@
 與其一直在腦中預演，不如今天就踏出第一步。`
       },
       threads: {
-        theme: "threads-clean",
-        tag: "脆上爆火觀點",
+        theme: "threads-clean", tag: "脆上爆火觀點", actor: "Ruby", emotion: "think", item: "none", ratio: "3:4",
         md: `# 最近在脆上爆火的一段話
 
 看完瞬間清醒，**這 3 個觀點太真實了** 🧵
@@ -596,18 +777,10 @@
 
 - 影片先發出去，才有機會被看到
 - 貼文先寫出來，流量才會告訴你方向
-- **行動本身，就是最好的解藥**
-
----
-
-## 03｜你最近最有感的一句話是什麼？
-
-歡迎在留言區分享給我 👇
-喜歡這類整理，記得追蹤收藏！`
+- **行動本身，就是最好的解藥**`
       },
       tech: {
-        theme: "tech-cyber",
-        tag: "科技・電玩冷知識",
+        theme: "tech-cyber", tag: "科技電玩冷知識", actor: "Vanilla", emotion: "shock", item: "sword", ratio: "3:4",
         md: `# 90% 玩家都不知道的冷知識
 
 為什麼遊戲裡的**載入畫面**越來越短？
@@ -618,7 +791,7 @@
 
 ## 01｜以前的硬碟像「翻書」
 
-傳統硬碟（HDD）靠磁頭實體移動找資料，地圖越大、等待時間越長。
+傳統硬碟（HDD）靠磁頭移動找資料，地圖越大、等越久。
 
 > 所以早期遊戲會故意設計「搭電梯」或「鑽縫隙」來偷偷讀取下一個場景！
 
@@ -626,9 +799,17 @@
 
 ## 02｜現代 SSD 直接「瞬移」
 
-- 採用快閃記憶體，隨機讀取速度暴增數十倍
-- 搭配 **DirectStorage** 技術，資料直接送進顯卡解壓
+- 快閃記憶體讓隨機讀取暴增數十倍
+- 搭配 **DirectStorage** 直接送進顯卡解壓
 - 開放世界從此可以無縫切換地圖！`
+      },
+      magic: {
+        theme: "sunset-cover", tag: "30秒魔術揭秘", actor: "Iris", emotion: "love", item: "wand", ratio: "9:16",
+        md: `# 3 秒看穿這個經典魔術！
+
+為什麼你**明明盯著雙手**，還是被騙到了？
+
+👀 看到最後揭曉原理！`
       }
     };
 
@@ -639,6 +820,14 @@
       watermark: "@你的自媒體帳號",
       tag: "電影與書籍金句",
       showPageNum: true,
+      showShortsSafe: false,
+      stickerEnabled: true,
+      actor: "Ruby",
+      emotion: "happy",
+      item: "none",
+      stickerPos: "bottom-right",
+      stickerSize: 220,
+      filenameRule: "{date}_{topic}_{ratio}_{n}",
       md: PRESETS.quotes.md
     };
 
@@ -652,16 +841,118 @@
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
     }
 
+    // 預載所有毛線球貼圖 Image 物件
+    const imgCache = {};
+    function preloadStickers() {
+      const S = window.YARN_STICKERS;
+      if (!S) return Promise.resolve();
+      const tasks = [];
+      for (const [actorId, actorObj] of Object.entries(S.actors)) {
+        for (const [emoId, emoObj] of Object.entries(actorObj.faces)) {
+          const key = `face:${actorId}:${emoId}`;
+          tasks.push(loadImage(key, emoObj.src));
+        }
+      }
+      for (const [itemId, itemObj] of Object.entries(S.items)) {
+        const key = `item:${itemId}`;
+        tasks.push(loadImage(key, itemObj.src));
+      }
+      return Promise.all(tasks);
+    }
+    function loadImage(key, src) {
+      return new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => { imgCache[key] = img; resolve(); };
+        img.onerror = () => resolve();
+        img.src = src;
+      });
+    }
+
+    // DOM 參照
     const themeGrid = document.getElementById("themeGrid");
+    const emotionGrid = document.getElementById("emotionGrid");
+    const itemChips = document.getElementById("itemChips");
     const cardsGrid = document.getElementById("cardsGrid");
     const mdInput = document.getElementById("mdInput");
     const watermarkInput = document.getElementById("watermarkInput");
     const tagInput = document.getElementById("tagInput");
     const showPageNum = document.getElementById("showPageNum");
+    const showShortsSafe = document.getElementById("showShortsSafe");
+    const stickerEnabled = document.getElementById("stickerEnabled");
+    const stickerPos = document.getElementById("stickerPos");
+    const stickerSize = document.getElementById("stickerSize");
+    const stickerSizeVal = document.getElementById("stickerSizeVal");
+    const filenameRuleInput = document.getElementById("filenameRuleInput");
+    const filenamePreview = document.getElementById("filenamePreview");
     const pageCountText = document.getElementById("pageCountText");
     const resolutionInfo = document.getElementById("resolutionInfo");
     const mainLayout = document.getElementById("mainLayout");
     const mobilePreviewTab = document.getElementById("mobilePreviewTab");
+    const shortsBanner = document.getElementById("shortsBanner");
+    const btnQuickShorts = document.getElementById("btnQuickShorts");
+
+    function formatFilename(pageIdx) {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const dd = String(now.getDate()).padStart(2, "0");
+      const dateStr = `${yyyy}${mm}${dd}`;
+      const topic = (state.tag || "圖卡").trim().replace(/[\\/:*?"<>|\s]+/g, "");
+      const ratioTag = RATIOS[state.ratio].tag;
+      const n = String(pageIdx + 1).padStart(2, "0");
+      let name = (state.filenameRule || "{date}_{topic}_{ratio}_{n}")
+        .replace(/\{date\}/g, dateStr)
+        .replace(/\{topic\}/g, topic || "card")
+        .replace(/\{actor\}/g, state.actor)
+        .replace(/\{theme\}/g, state.themeId)
+        .replace(/\{ratio\}/g, ratioTag)
+        .replace(/\{n\}/g, n);
+      name = name.replace(/[\\/:*?"<>|]/g, "_").replace(/\.png$/i, "");
+      return (name || `card_${n}`) + ".png";
+    }
+
+    function updateFilenamePreview() {
+      filenamePreview.textContent = "範例檔名：" + formatFilename(0);
+    }
+
+    function renderEmotionButtons() {
+      const S = window.YARN_STICKERS;
+      if (!S || !S.actors[state.actor]) return;
+      emotionGrid.innerHTML = "";
+      for (const [emoId, emoObj] of Object.entries(S.actors[state.actor].faces)) {
+        const btn = document.createElement("button");
+        btn.className = "sticker-btn" + (emoId === state.emotion ? " active" : "");
+        btn.innerHTML = `<img src="${emoObj.src}" alt="${emoObj.label}" /><span>${emoObj.label}</span>`;
+        btn.onclick = () => {
+          state.emotion = emoId;
+          state.stickerEnabled = true;
+          stickerEnabled.checked = true;
+          saveState();
+          renderEmotionButtons();
+          renderAll();
+        };
+        emotionGrid.appendChild(btn);
+      }
+    }
+
+    function renderItemButtons() {
+      const S = window.YARN_STICKERS;
+      if (!S) return;
+      itemChips.innerHTML = "";
+      const noneBtn = document.createElement("button");
+      noneBtn.className = "chip" + (state.item === "none" ? " active" : "");
+      noneBtn.textContent = "無道具";
+      noneBtn.onclick = () => { state.item = "none"; saveState(); renderItemButtons(); renderAll(); };
+      itemChips.appendChild(noneBtn);
+
+      for (const [itemId, itemObj] of Object.entries(S.items)) {
+        const btn = document.createElement("button");
+        btn.className = "chip" + (state.item === itemId ? " active" : "");
+        btn.innerHTML = `<img src="${itemObj.src}" alt="${itemObj.label}" /><span>${itemObj.label}</span>`;
+        btn.onclick = () => { state.item = itemId; saveState(); renderItemButtons(); renderAll(); };
+        itemChips.appendChild(btn);
+      }
+    }
 
     function initUI() {
       themeGrid.innerHTML = "";
@@ -673,6 +964,7 @@
           state.themeId = t.id;
           saveState();
           updateActiveStates();
+          updateFilenamePreview();
           renderAll();
         };
         btn.dataset.id = t.id;
@@ -682,17 +974,28 @@
       document.querySelectorAll("#ratioSeg button").forEach(btn => {
         btn.onclick = () => {
           state.ratio = btn.dataset.ratio;
+          if (state.ratio !== "9:16") state.showShortsSafe = false;
+          showShortsSafe.checked = state.showShortsSafe;
           saveState();
           updateActiveStates();
+          updateFilenamePreview();
           renderAll();
         };
       });
 
       document.querySelectorAll("#fontSeg button").forEach(btn => {
+        btn.onclick = () => { state.font = btn.dataset.font; saveState(); updateActiveStates(); renderAll(); };
+      });
+
+      document.querySelectorAll("#actorSeg button").forEach(btn => {
         btn.onclick = () => {
-          state.font = btn.dataset.font;
+          state.actor = btn.dataset.actor;
+          state.stickerEnabled = true;
+          stickerEnabled.checked = true;
           saveState();
           updateActiveStates();
+          renderEmotionButtons();
+          updateFilenamePreview();
           renderAll();
         };
       });
@@ -705,31 +1008,70 @@
         };
       });
 
-      document.querySelectorAll(".preset-chip").forEach(btn => {
+      document.querySelectorAll(".presets .chip").forEach(btn => {
         btn.onclick = () => {
           const p = PRESETS[btn.dataset.preset];
           if (!p) return;
           state.themeId = p.theme;
           state.tag = p.tag;
+          state.actor = p.actor;
+          state.emotion = p.emotion;
+          state.item = p.item;
+          state.ratio = p.ratio;
+          state.showShortsSafe = p.ratio === "9:16";
           state.md = p.md;
-          tagInput.value = state.tag;
-          mdInput.value = state.md;
+          syncInputsFromState();
           saveState();
-          updateActiveStates();
           renderAll();
         };
       });
 
-      mdInput.value = state.md;
-      watermarkInput.value = state.watermark;
-      tagInput.value = state.tag;
-      showPageNum.checked = state.showPageNum;
-      updateActiveStates();
+      document.querySelectorAll(".token-chips .chip").forEach(btn => {
+        btn.onclick = () => {
+          const tok = btn.dataset.token;
+          state.filenameRule = (state.filenameRule ? state.filenameRule + "_" : "") + tok;
+          filenameRuleInput.value = state.filenameRule;
+          saveState();
+          updateFilenamePreview();
+        };
+      });
+
+      btnQuickShorts.onclick = () => {
+        if (state.ratio === "9:16" && state.showShortsSafe) {
+          state.showShortsSafe = false;
+        } else {
+          state.ratio = "9:16";
+          state.showShortsSafe = true;
+        }
+        syncInputsFromState();
+        saveState();
+        renderAll();
+      };
 
       mdInput.addEventListener("input", () => { state.md = mdInput.value; saveState(); renderAll(); });
       watermarkInput.addEventListener("input", () => { state.watermark = watermarkInput.value; saveState(); renderAll(); });
-      tagInput.addEventListener("input", () => { state.tag = tagInput.value; saveState(); renderAll(); });
+      tagInput.addEventListener("input", () => { state.tag = tagInput.value; saveState(); updateFilenamePreview(); renderAll(); });
       showPageNum.addEventListener("change", () => { state.showPageNum = showPageNum.checked; saveState(); renderAll(); });
+      showShortsSafe.addEventListener("change", () => {
+        state.showShortsSafe = showShortsSafe.checked;
+        if (state.showShortsSafe) state.ratio = "9:16";
+        syncInputsFromState();
+        saveState();
+        renderAll();
+      });
+      stickerEnabled.addEventListener("change", () => { state.stickerEnabled = stickerEnabled.checked; saveState(); renderAll(); });
+      stickerPos.addEventListener("change", () => { state.stickerPos = stickerPos.value; saveState(); renderAll(); });
+      stickerSize.addEventListener("input", () => {
+        state.stickerSize = Number(stickerSize.value);
+        stickerSizeVal.textContent = state.stickerSize + "px";
+        saveState();
+        renderAll();
+      });
+      filenameRuleInput.addEventListener("input", () => {
+        state.filenameRule = filenameRuleInput.value;
+        saveState();
+        updateFilenamePreview();
+      });
 
       document.getElementById("btnAddPage").onclick = () => {
         state.md = state.md.trimEnd() + "\n\n---\n\n## 新卡片標題\n\n> 「在這裡輸入你的金句或重點內容」\n\n補充你的想法或出處。";
@@ -740,12 +1082,102 @@
       };
 
       document.getElementById("btnDownloadAll").onclick = downloadAll;
+
+      // 批次匯入彈窗邏輯
+      const batchModal = document.getElementById("batchModal");
+      const batchTextarea = document.getElementById("batchTextarea");
+      const batchCoverTitle = document.getElementById("batchCoverTitle");
+      const batchPerPage = document.getElementById("batchPerPage");
+      const batchAutoNum = document.getElementById("batchAutoNum");
+      const batchFileInput = document.getElementById("batchFileInput");
+
+      document.getElementById("btnOpenBatch").onclick = () => batchModal.classList.add("open");
+      document.getElementById("btnCloseBatch").onclick = () => batchModal.classList.remove("open");
+      document.getElementById("btnCancelBatch").onclick = () => batchModal.classList.remove("open");
+      batchModal.addEventListener("click", (e) => { if (e.target === batchModal) batchModal.classList.remove("open"); });
+
+      batchFileInput.addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => { batchTextarea.value = String(reader.result || ""); };
+        reader.readAsText(file, "utf-8");
+      });
+
+      document.getElementById("btnApplyBatch").onclick = () => {
+        const rawLines = batchTextarea.value
+          .split(/\r?\n/)
+          .map(l => l.trim())
+          .filter(Boolean);
+        if (!rawLines.length) {
+          alert("請先貼上至少一句內容喔！");
+          return;
+        }
+        const perPage = Number(batchPerPage.value) || 1;
+        const autoNum = batchAutoNum.checked;
+        const coverTitle = batchCoverTitle.value.trim();
+
+        const pages = [];
+        if (coverTitle) {
+          pages.push(`# ${coverTitle}\n\n精選 **${rawLines.length} 句**值得收藏的觀點與金句\n\n滑動收藏 👉`);
+        }
+
+        let itemIdx = 1;
+        for (let i = 0; i < rawLines.length; i += perPage) {
+          const chunk = rawLines.slice(i, i + perPage);
+          const parts = [];
+          for (const line of chunk) {
+            // 支援 金句｜出處、金句|出處、金句——出處、CSV 逗號
+            let quote = line, source = "";
+            const splitMatch = line.match(/^(.+?)(?:\s*[｜|]\s*|\s*——\s*|\s*--\s*)(.+)$/);
+            if (splitMatch) {
+              quote = splitMatch[1].trim();
+              source = splitMatch[2].trim();
+            }
+            if (autoNum) {
+              parts.push(`## ${String(itemIdx).padStart(2, "0")}`);
+            }
+            parts.push(`> 「${quote.replace(/^[「『"']|[」』"']$/g, "")}」`);
+            if (source) parts.push(`**—— ${source}**`);
+            itemIdx++;
+          }
+          pages.push(parts.join("\n\n"));
+        }
+
+        state.md = pages.join("\n\n---\n\n");
+        mdInput.value = state.md;
+        saveState();
+        batchModal.classList.remove("open");
+        renderAll();
+      };
+
+      syncInputsFromState();
+    }
+
+    function syncInputsFromState() {
+      mdInput.value = state.md;
+      watermarkInput.value = state.watermark;
+      tagInput.value = state.tag;
+      showPageNum.checked = state.showPageNum;
+      showShortsSafe.checked = state.showShortsSafe;
+      stickerEnabled.checked = state.stickerEnabled;
+      stickerPos.value = state.stickerPos;
+      stickerSize.value = state.stickerSize;
+      stickerSizeVal.textContent = state.stickerSize + "px";
+      filenameRuleInput.value = state.filenameRule;
+      updateActiveStates();
+      renderEmotionButtons();
+      renderItemButtons();
+      updateFilenamePreview();
     }
 
     function updateActiveStates() {
       document.querySelectorAll(".theme-btn").forEach(b => b.classList.toggle("active", b.dataset.id === state.themeId));
       document.querySelectorAll("#ratioSeg button").forEach(b => b.classList.toggle("active", b.dataset.ratio === state.ratio));
       document.querySelectorAll("#fontSeg button").forEach(b => b.classList.toggle("active", b.dataset.font === state.font));
+      document.querySelectorAll("#actorSeg button").forEach(b => b.classList.toggle("active", b.dataset.actor === state.actor));
+      btnQuickShorts.classList.toggle("active", state.ratio === "9:16" && state.showShortsSafe);
+      shortsBanner.style.display = (state.ratio === "9:16" && state.showShortsSafe) ? "block" : "none";
     }
 
     function getFontFamily() {
@@ -762,6 +1194,8 @@
       const lines = pageMd.split(/\r?\n/);
       const blocks = [];
       let quoteBuf = [];
+      let pageStickerOverride = null;
+
       const flushQuote = () => {
         if (quoteBuf.length) {
           blocks.push({ type: "quote", text: quoteBuf.join("\n") });
@@ -771,6 +1205,11 @@
       for (const raw of lines) {
         const line = raw.trim();
         if (!line) { flushQuote(); continue; }
+        const sm = line.match(/^@sticker:\s*(\w+)\s*(?:,\s*(\w+))?$/i);
+        if (sm) {
+          pageStickerOverride = { actor: sm[1], emotion: sm[2] || state.emotion };
+          continue;
+        }
         if (line.startsWith(">")) { quoteBuf.push(line.replace(/^>\s*/, "")); continue; }
         flushQuote();
         if (line.startsWith("# ")) blocks.push({ type: "h1", text: line.slice(2).trim() });
@@ -779,7 +1218,7 @@
         else blocks.push({ type: "p", text: line });
       }
       flushQuote();
-      return blocks;
+      return { blocks, pageStickerOverride };
     }
 
     function parseInlineRuns(text) {
@@ -826,14 +1265,16 @@
       ctx.closePath();
     }
 
-    function drawCard(canvas, pageMd, index, total) {
+    function drawCard(canvas, pageMd, index, total, drawSafeOverlay = false) {
       const theme = THEMES.find(t => t.id === state.themeId) || THEMES[0];
       const { w, h } = RATIOS[state.ratio];
+      const isShorts = state.ratio === "9:16";
       canvas.width = w;
       canvas.height = h;
       const ctx = canvas.getContext("2d");
       const fontFamily = getFontFamily();
 
+      // 1. 背景漸層
       if (theme.bgType === "radial") {
         const grad = ctx.createRadialGradient(w * 0.8, h * 0.15, 60, w * 0.5, h * 0.5, Math.max(w, h) * 0.9);
         grad.addColorStop(0, theme.bg1);
@@ -847,8 +1288,13 @@
       }
       ctx.fillRect(0, 0, w, h);
 
+      // 2. 卡片外框（9:16 時避開 Shorts 上下 UI 區）
       const padOuter = 54;
-      const cardX = padOuter, cardY = padOuter, cardW = w - padOuter * 2, cardH = h - padOuter * 2;
+      const cardX = padOuter;
+      const cardY = isShorts ? 220 : padOuter;
+      const cardW = w - padOuter * 2;
+      const cardH = isShorts ? (h - 220 - 380) : (h - padOuter * 2);
+
       roundRect(ctx, cardX, cardY, cardW, cardH, 32);
       ctx.fillStyle = theme.cardBg;
       ctx.fill();
@@ -856,24 +1302,25 @@
       ctx.strokeStyle = theme.border;
       ctx.stroke();
 
-      roundRect(ctx, cardX + 64, cardY + 58, 72, 8, 4);
+      // 頂部色條
+      roundRect(ctx, cardX + 64, cardY + 56, 72, 8, 4);
       ctx.fillStyle = theme.topBar;
       ctx.fill();
 
       if (theme.isThreads && state.watermark.trim()) {
         ctx.beginPath();
-        ctx.arc(cardX + 86, cardY + 128, 24, 0, Math.PI * 2);
+        ctx.arc(cardX + 86, cardY + 124, 24, 0, Math.PI * 2);
         ctx.fillStyle = theme.text;
         ctx.fill();
         ctx.fillStyle = "#ffffff";
         ctx.font = `700 24px ${fontFamily}`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText("@", cardX + 86, cardY + 129);
+        ctx.fillText("@", cardX + 86, cardY + 125);
         ctx.textAlign = "left";
         ctx.fillStyle = theme.text;
         ctx.font = `700 28px ${fontFamily}`;
-        ctx.fillText(state.watermark.trim(), cardX + 124, cardY + 129);
+        ctx.fillText(state.watermark.trim(), cardX + 124, cardY + 125);
       }
 
       if (state.tag.trim()) {
@@ -881,56 +1328,64 @@
         ctx.fillStyle = theme.muted;
         ctx.textAlign = "right";
         ctx.textBaseline = "middle";
-        ctx.fillText(state.tag.trim(), cardX + cardW - 64, cardY + 64);
+        ctx.fillText(state.tag.trim(), cardX + cardW - 64, cardY + 62);
         ctx.textAlign = "left";
       }
 
-      const blocks = parseBlocks(pageMd);
+      // 3. 解析區塊
+      const { blocks, pageStickerOverride } = parseBlocks(pageMd);
       const isCover = blocks.length > 0 && blocks[0].type === "h1";
-      const contentX = cardX + 76, contentW = cardW - 152;
-      const topLimit = theme.isThreads ? cardY + 190 : cardY + 140;
-      const bottomLimit = cardY + cardH - 130;
+      const contentX = cardX + 70;
+      // 9:16 Shorts 右側多留 90px 避開按讚留言欄
+      const rightReserve = isShorts ? 140 : 70;
+      const contentW = cardW - 70 - rightReserve;
+      const topLimit = theme.isThreads ? cardY + 184 : cardY + 130;
+      const bottomLimit = cardY + cardH - (state.stickerEnabled ? 170 : 120);
+
+      // 封面置中大毛線球時，上方留出貼圖空間
+      const showCoverCenterSticker = state.stickerEnabled && isCover && state.stickerPos === "cover-center";
+      const adjustedTopLimit = showCoverCenterSticker ? topLimit + state.stickerSize + 30 : topLimit;
 
       const layoutItems = [];
       let totalContentH = 0;
 
       for (const b of blocks) {
         if (b.type === "h1") {
-          const fs = 76, lh = 104;
+          const fs = isShorts ? 72 : 76, lh = isShorts ? 98 : 104;
           const lines = wrapStyledText(ctx, b.text, contentW, fs, fontFamily, 800);
           const bh = lines.length * lh;
-          layoutItems.push({ ...b, fs, lh, lines, bh, gap: 42 });
-          totalContentH += bh + 42;
+          layoutItems.push({ ...b, fs, lh, lines, bh, gap: 40 });
+          totalContentH += bh + 40;
         } else if (b.type === "h2") {
           const fs = 46, lh = 66;
           const lines = wrapStyledText(ctx, b.text, contentW, fs, fontFamily, 700);
           const bh = lines.length * lh;
+          layoutItems.push({ ...b, fs, lh, lines, bh, gap: 34 });
+          totalContentH += bh + 34;
+        } else if (b.type === "quote") {
+          const fs = 43, lh = 68;
+          const lines = wrapStyledText(ctx, b.text, contentW - 76, fs, fontFamily, 600);
+          const bh = lines.length * lh + 60;
           layoutItems.push({ ...b, fs, lh, lines, bh, gap: 36 });
           totalContentH += bh + 36;
-        } else if (b.type === "quote") {
-          const fs = 44, lh = 70;
-          const lines = wrapStyledText(ctx, b.text, contentW - 76, fs, fontFamily, 600);
-          const bh = lines.length * lh + 64;
-          layoutItems.push({ ...b, fs, lh, lines, bh, gap: 40 });
-          totalContentH += bh + 40;
         } else if (b.type === "li") {
-          const fs = 38, lh = 60;
+          const fs = 37, lh = 58;
           const lines = wrapStyledText(ctx, b.text, contentW - 44, fs, fontFamily, 400);
           const bh = lines.length * lh;
-          layoutItems.push({ ...b, fs, lh, lines, bh, gap: 22 });
-          totalContentH += bh + 22;
+          layoutItems.push({ ...b, fs, lh, lines, bh, gap: 20 });
+          totalContentH += bh + 20;
         } else {
-          const fs = isCover ? 40 : 38, lh = isCover ? 64 : 60;
+          const fs = isCover ? 39 : 37, lh = isCover ? 62 : 58;
           const lines = wrapStyledText(ctx, b.text, contentW, fs, fontFamily, 400);
           const bh = lines.length * lh;
-          layoutItems.push({ ...b, fs, lh, lines, bh, gap: 30 });
-          totalContentH += bh + 30;
+          layoutItems.push({ ...b, fs, lh, lines, bh, gap: 28 });
+          totalContentH += bh + 28;
         }
       }
       if (layoutItems.length > 0) totalContentH -= layoutItems[layoutItems.length - 1].gap;
 
-      const availH = bottomLimit - topLimit;
-      let cursorY = topLimit + Math.max(20, (availH - totalContentH) * 0.45);
+      const availH = bottomLimit - adjustedTopLimit;
+      let cursorY = adjustedTopLimit + Math.max(16, (availH - totalContentH) * 0.44);
       ctx.textBaseline = "top";
       ctx.textAlign = "left";
 
@@ -939,7 +1394,7 @@
         ctx.font = `700 220px Georgia, serif`;
         ctx.fillStyle = theme.accent;
         ctx.globalAlpha = 0.08;
-        ctx.fillText("“", cardX + 46, cardY + 120);
+        ctx.fillText("“", cardX + 46, cardY + 110);
         ctx.restore();
       }
 
@@ -951,7 +1406,7 @@
           roundRect(ctx, contentX, cursorY, 10, item.bh, 5);
           ctx.fillStyle = theme.accent;
           ctx.fill();
-          let qy = cursorY + 32;
+          let qy = cursorY + 30;
           for (const line of item.lines) {
             let qx = contentX + 42;
             for (const c of line) {
@@ -998,7 +1453,62 @@
         }
       }
 
-      const footerY = cardY + cardH - 64;
+      // 4. 繪製毛線球主持人貼圖（像素銳利放大！）
+      if (state.stickerEnabled) {
+        const useActor = (pageStickerOverride && imgCache[`face:${pageStickerOverride.actor}:${pageStickerOverride.emotion}`])
+          ? pageStickerOverride.actor : state.actor;
+        const useEmo = (pageStickerOverride && imgCache[`face:${pageStickerOverride.actor}:${pageStickerOverride.emotion}`])
+          ? pageStickerOverride.emotion : state.emotion;
+        const faceImg = imgCache[`face:${useActor}:${useEmo}`];
+        if (faceImg) {
+          const size = state.stickerSize;
+          let sx, sy;
+          const effPos = (state.stickerPos === "cover-center" && !isCover) ? "bottom-right" : state.stickerPos;
+          if (effPos === "cover-center") {
+            sx = cardX + (cardW - size) / 2;
+            sy = topLimit + 10;
+          } else if (effPos === "bottom-left") {
+            sx = cardX + 54;
+            sy = cardY + cardH - 115 - size;
+          } else if (effPos === "top-right") {
+            sx = cardX + cardW - (isShorts ? 130 : 54) - size;
+            sy = cardY + 105;
+          } else {
+            // bottom-right
+            sx = cardX + cardW - (isShorts ? 130 : 54) - size;
+            sy = cardY + cardH - 115 - size;
+          }
+
+          ctx.save();
+          // 柔和光暈底圈讓角色更立體
+          const cx = sx + size / 2, cy = sy + size / 2;
+          const glow = ctx.createRadialGradient(cx, cy, size * 0.1, cx, cy, size * 0.56);
+          glow.addColorStop(0, "rgba(255,255,255,0.16)");
+          glow.addColorStop(1, "rgba(255,255,255,0)");
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(cx, cy, size * 0.56, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.imageSmoothingEnabled = false;
+          ctx.shadowColor = "rgba(0,0,0,0.35)";
+          ctx.shadowBlur = 18;
+          ctx.shadowOffsetY = 8;
+          ctx.drawImage(faceImg, sx, sy, size, size);
+
+          // 搭配小道具
+          if (state.item && state.item !== "none" && imgCache[`item:${state.item}`]) {
+            const itemImg = imgCache[`item:${state.item}`];
+            const itemSize = Math.round(size * 0.42);
+            ctx.shadowBlur = 10;
+            ctx.drawImage(itemImg, sx - itemSize * 0.2, sy + size - itemSize * 0.9, itemSize, itemSize);
+          }
+          ctx.restore();
+        }
+      }
+
+      // 5. 底部頁尾
+      const footerY = cardY + cardH - 60;
       ctx.strokeStyle = theme.border;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
@@ -1020,38 +1530,85 @@
         ctx.textAlign = "right";
         ctx.fillText(numStr, cardX + cardW - 64, footerY);
       }
+
+      // 6. Shorts 9:16 安全區輔助線（僅在預覽繪製，匯出不繪製！）
+      if (drawSafeOverlay && isShorts) {
+        ctx.save();
+        // 頂部狀態列/搜尋區 (0 ~ 220)
+        ctx.fillStyle = "rgba(239, 68, 68, 0.24)";
+        ctx.fillRect(0, 0, w, 220);
+        // 底部標題與頻道區 (h - 380 ~ h)
+        ctx.fillRect(0, h - 380, w, 380);
+        // 右側按讚留言分享區
+        ctx.fillRect(w - 175, h - 980, 175, 600);
+
+        // 安全區青色虛線框
+        ctx.strokeStyle = "#22d3ee";
+        ctx.lineWidth = 4;
+        ctx.setLineDash([16, 12]);
+        ctx.strokeRect(48, 220, w - 48 - 175, h - 220 - 380);
+        ctx.setLineDash([]);
+
+        // 標註文字
+        ctx.fillStyle = "#ffffff";
+        ctx.font = `700 28px ${fontFamily}`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("⛔ 頂部系統列 / 搜尋區（避免放重要字）", w / 2, 110);
+        ctx.fillText("⛔ 底部頻道名 / 影片標題遮擋區", w / 2, h - 190);
+
+        ctx.save();
+        ctx.translate(w - 88, h - 680);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText("⛔ 右側按讚 / 留言 / 分享欄", 0, 0);
+        ctx.restore();
+
+        ctx.fillStyle = "#22d3ee";
+        ctx.textAlign = "left";
+        ctx.fillText("✅ Shorts 安全視覺區（匯出自動隱藏）", 68, 255);
+        ctx.restore();
+      }
     }
 
-    let renderedDataUrls = [];
+    let renderedExports = [];
 
     function renderAll() {
       const pages = parsePages(state.md);
       const { w, h } = RATIOS[state.ratio];
-      resolutionInfo.textContent = `輸出解析度：${w} × ${h} px（高畫質無水印 PNG）`;
-      pageCountText.textContent = `共 ${pages.length} 張卡片`;
+      resolutionInfo.textContent = `輸出解析度：${w} × ${h} px（無水印 PNG）`;
+      pageCountText.textContent = `共 ${pages.length} 張`;
       mobilePreviewTab.textContent = `🖼️ 預覽存圖 (${pages.length})`;
 
       cardsGrid.innerHTML = "";
-      renderedDataUrls = [];
+      renderedExports = [];
 
       const offscreen = document.createElement("canvas");
       const canShareFiles = typeof navigator !== "undefined" && !!navigator.canShare;
 
       pages.forEach((pageMd, idx) => {
-        drawCard(offscreen, pageMd, idx, pages.length);
-        const dataUrl = offscreen.toDataURL("image/png");
-        renderedDataUrls.push(dataUrl);
+        // 先畫乾淨成品供下載/存相簿
+        drawCard(offscreen, pageMd, idx, pages.length, false);
+        const cleanDataUrl = offscreen.toDataURL("image/png");
+        const filename = formatFilename(idx);
+        renderedExports.push({ dataUrl: cleanDataUrl, filename });
+
+        // 如果有開 Shorts 安全區預覽，再畫一張含參考線給畫面看
+        let previewDataUrl = cleanDataUrl;
+        if (state.ratio === "9:16" && state.showShortsSafe) {
+          drawCard(offscreen, pageMd, idx, pages.length, true);
+          previewDataUrl = offscreen.toDataURL("image/png");
+        }
 
         const wrap = document.createElement("div");
         wrap.className = "card-wrap";
 
         const img = document.createElement("img");
-        img.src = dataUrl;
-        img.alt = `第 ${idx + 1} 張圖卡`;
+        img.src = previewDataUrl;
+        img.alt = filename;
 
         const footer = document.createElement("div");
         footer.className = "card-footer";
-        footer.innerHTML = `<span>第 ${idx + 1} 張 · ${w}×${h}</span>`;
+        footer.innerHTML = `<span title="${filename}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${filename}</span>`;
 
         const btnGroup = document.createElement("div");
         btnGroup.className = "card-btns";
@@ -1060,14 +1617,14 @@
           const shareBtn = document.createElement("button");
           shareBtn.className = "btn btn-primary";
           shareBtn.textContent = "📤 存相簿";
-          shareBtn.onclick = () => shareImages([dataUrl], idx + 1);
+          shareBtn.onclick = () => shareImages([{ dataUrl: cleanDataUrl, filename }]);
           btnGroup.appendChild(shareBtn);
         }
 
         const dlBtn = document.createElement("button");
         dlBtn.className = "btn";
         dlBtn.textContent = "⬇️ 下載";
-        dlBtn.onclick = () => downloadDataUrl(dataUrl, `card_${String(idx + 1).padStart(2, "0")}.png`);
+        dlBtn.onclick = () => downloadDataUrl(cleanDataUrl, filename);
         btnGroup.appendChild(dlBtn);
 
         footer.appendChild(btnGroup);
@@ -1083,19 +1640,17 @@
       return new File([blob], filename, { type: "image/png" });
     }
 
-    async function shareImages(urls, singleIdx = null) {
+    async function shareImages(items) {
       try {
-        const files = await Promise.all(
-          urls.map((u, i) => dataUrlToFile(u, `card_${String(singleIdx || i + 1).padStart(2, "0")}.png`))
-        );
+        const files = await Promise.all(items.map(it => dataUrlToFile(it.dataUrl, it.filename)));
         if (navigator.canShare && navigator.canShare({ files })) {
-          await navigator.share({ files, title: "金句圖卡" });
+          await navigator.share({ files, title: "毛線球金句圖卡" });
           return;
         }
       } catch (e) {
         if (e && e.name === "AbortError") return;
       }
-      urls.forEach((u, i) => downloadDataUrl(u, `card_${String(singleIdx || i + 1).padStart(2, "0")}.png`));
+      items.forEach(it => downloadDataUrl(it.dataUrl, it.filename));
     }
 
     function downloadDataUrl(dataUrl, filename) {
@@ -1106,28 +1661,27 @@
     }
 
     async function downloadAll() {
-      // 手機支援一次分享多張進相簿
       if (navigator.canShare) {
         try {
-          const files = await Promise.all(
-            renderedDataUrls.map((u, i) => dataUrlToFile(u, `card_${String(i + 1).padStart(2, "0")}.png`))
-          );
+          const files = await Promise.all(renderedExports.map(it => dataUrlToFile(it.dataUrl, it.filename)));
           if (navigator.canShare({ files })) {
-            await navigator.share({ files, title: "全部金句圖卡" });
+            await navigator.share({ files, title: "全部毛線球金句圖卡" });
             return;
           }
         } catch (e) {
           if (e && e.name === "AbortError") return;
         }
       }
-      for (let i = 0; i < renderedDataUrls.length; i++) {
-        downloadDataUrl(renderedDataUrls[i], `card_${String(i + 1).padStart(2, "0")}.png`);
+      for (const it of renderedExports) {
+        downloadDataUrl(it.dataUrl, it.filename);
         await new Promise(r => setTimeout(r, 260));
       }
     }
 
-    initUI();
-    renderAll();
+    preloadStickers().then(() => {
+      initUI();
+      renderAll();
+    });
   </script>
 </body>
 </html>
